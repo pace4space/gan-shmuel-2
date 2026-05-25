@@ -24,6 +24,7 @@ import {
   Receipt,
   Group,
   Storefront,
+  BugReport,
 } from '@mui/icons-material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import ServiceHealthIndicator from './ServiceHealthIndicator';
@@ -90,13 +91,14 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
     if (pathname === '/billing') return 1;
     if (pathname === '/shifts') return 2;
     if (pathname === '/marketplace') return 3;
+    if (pathname === '/e2e') return 4;
     return 0;
   };
 
   const currentTab = getCurrentTab(location.pathname);
 
   const handleTabChange = (_: React.SyntheticEvent, newValue: number) => {
-    const paths = ['/weight', '/billing', '/shifts', '/marketplace'];
+    const paths = ['/weight', '/billing', '/shifts', '/marketplace', '/e2e'];
     navigate(paths[newValue]);
   };
 
@@ -193,6 +195,12 @@ export const MainLayout: React.FC<MainLayoutProps> = ({ children }) => {
               <Tab
                 icon={<Storefront />}
                 label="Provider Marketplace"
+                iconPosition="start"
+                sx={{ gap: 1 }}
+              />
+              <Tab
+                icon={<BugReport />}
+                label="E2E Tests"
                 iconPosition="start"
                 sx={{ gap: 1 }}
               />

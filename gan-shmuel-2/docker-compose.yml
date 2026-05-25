@@ -252,6 +252,21 @@ services:
     restart: unless-stopped
 
   # Frontend
+  e2e-runner:
+    build:
+      context: ./e2e-runner
+      dockerfile: Dockerfile
+    container_name: gan-shmuel-e2e-runner
+    environment:
+      - BASE_URL=http://gan-shmuel-frontend:3000
+    ports:
+      - "5005:5005"
+    depends_on:
+      - frontend
+    networks:
+      - gan-shmuel-network
+    restart: unless-stopped
+
   frontend:
     build:
       context: ./frontend
@@ -262,6 +277,7 @@ services:
       - BILLING_SERVICE_URL=${BILLING_SERVICE_URL}
       - SHIFT_SERVICE_URL=${SHIFT_SERVICE_URL}
       - REGISTRATION_SERVICE_URL=http://provider-registration:5004
+      - E2E_RUNNER_URL=http://e2e-runner:5005
     ports:
       - "3000:3000"
     depends_on:
