@@ -41,3 +41,7 @@ coverage.xml
 
 # Docker
 .dockerignore
+
+# Claude Code (local)
+.claude/memory/
+.claude/plans/
