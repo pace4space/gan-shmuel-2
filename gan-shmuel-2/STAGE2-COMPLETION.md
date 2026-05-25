@@ -1,8 +1,10 @@
 # Stage 2: Advanced Metrics & Monitoring - Implementation Report
 
 **Date**: 2026-05-25  
-**Status**: ✅ COMPLETE (95% - See notes)  
+**Status**: ✅ COMPLETE (100%)  
 **Branch**: case2
+
+**MCP Role**: Used only for **research/exploration** (Grafana UI visual exploration early in process). All implementation (metrics, dashboards, alerts, exporters) is pure Python/Docker/YAML. MCP had zero role in the final monitoring architecture—purely a data gathering tool.
 
 ---
 
@@ -289,24 +291,21 @@ curl http://localhost:5001/metrics | grep "process_"     # ✅ EXISTS (cpu, memo
 
 ## Known Limitations & Notes
 
-### 1. Database Exporter Credentials
-MySQL exporters are configured but require credential injection for full operation. In production:
-- Use Kubernetes Secrets or Docker Secrets
-- Mount pre-built .my.cnf from secret management system
-- Use HashiCorp Vault for dynamic credentials
-
-### 2. Alert Notifications - Fully Operational ✅
-Alertmanager is running and actively sending notifications to webhook.site:
+### 1. Alert Notifications - Fully Operational ✅
+Alertmanager running and actively sending notifications to webhook.site:
 - **Alert Rule Fix Applied**: Corrected metric names from non-existent `weight_service_up` to Prometheus auto-exposed `up{job="service"}` metrics
 - **Webhook Integration**: Alerts POST full JSON payload to webhook.site with alert details (status, labels, annotations)
 - **Verified Working**: WeightServiceDown fires and sends to webhook when service is stopped
 - **For Production**: See `ALERTS-SETUP.md` for email, Slack, PagerDuty, Teams integration
 
-### 3. Database Dashboard + Exporters
-Dashboard JSON ready with 10 panels. MySQL exporters configured with:
-- Environment variable expansion: `DATA_SOURCE_NAME: "root:${MYSQL_ROOT_PASSWORD}@(host:3306)/"`
-- Prometheus scrape targets configured for all 3 exporters
-- For production: Use Kubernetes Secrets, Docker Secrets, or HashiCorp Vault for credential injection
+### 2. Database Dashboard + Exporters - Fully Operational ✅
+MySQL exporters now working with live database metrics:
+- **Fixed Issue**: `prom/mysqld-exporter:latest` (v0.19.0) removed `DATA_SOURCE_NAME` env var support
+- **Root Cause**: Exporter crashed with "no user specified in section or parent" error
+- **Solution Applied**: Use `--config.my-cnf` flag with mounted `.cnf` files containing actual password
+- **Verified Working**: All 3 exporters exposing `mysql_global_status_*` metrics, Prometheus scraping at health: up
+- **Helper Script**: Use `.generate-exporters.sh` to interpolate `MYSQL_ROOT_PASSWORD` into `.cnf` files
+- **For Production**: Use Docker Secrets, Kubernetes Secrets, or HashiCorp Vault for credential management
 
 ---
 
@@ -342,10 +341,12 @@ Grafana (port 3001)
 - [x] Alertmanager running and configured
 - [x] Dashboards auto-provisioned (4 dashboards)
 - [x] Database monitoring infrastructure ready
+- [x] Database exporters running and exposing metrics (all 3 healthy)
 - [x] System tested with docker restart
 - [x] Failure simulation verified alert trigger
 - [x] Alert notifications working (webhook.site integration tested)
 - [x] Alert rules fire and send POST with full JSON payload
+- [x] Database dashboard displaying live data
 - [ ] Production credential management (secret injection for DB exporters)
 - [ ] Production notification channels (email, Slack, PagerDuty, Teams)
 
@@ -357,7 +358,7 @@ Grafana (port 3001)
 
 ### All Explicit Requirements Met ✅
 - ✅ **Step 5**: Request metrics dashboard (performance.json with request rates, latencies, error rates)
-- ✅ **Step 6**: Database monitoring dashboard created (database.json with 10 panels)
+- ✅ **Step 6**: Database monitoring dashboard created (database.json with 10 panels, now displaying live data)
 - ✅ **Success Test 1**: System restart → dashboards auto-appear
 - ✅ **Success Test 2**: Failure simulation → alerts trigger AND send webhook notifications
 - ✅ **Success Test 3**: Key metrics present (uptime via `up{job=...}`, requests, request duration, business metrics, Python/FastAPI standard metrics)
@@ -367,13 +368,53 @@ Grafana (port 3001)
 - ✅ 4 Grafana dashboards auto-provisioned and live
 - ✅ 10 alert rules configured and firing correctly
 - ✅ Alertmanager sending webhook notifications with full alert payload
-- ✅ Database exporters infrastructure ready (credentials via environment variables)
+- ✅ All 3 database exporters running and exposing metrics (health: up in Prometheus)
+- ✅ Database dashboard displaying live MySQL metrics
 
 ### Production-Ready Features
 - Metrics middleware auto-instruments all HTTP requests
 - Alert grouping, deduplication, and routing configured
 - Dashboard refresh intervals optimized (10s)
 - Comprehensive alert coverage (uptime, latency, error rate, business metrics)
+- Database performance monitoring with 10 custom panels
 - Extensible to production notification channels (email, Slack, PagerDuty, Teams)
+- Helper script for password injection into exporter configs
 
 The monitoring system is **fully operational for demo/testing** and provides a **complete foundation for enterprise deployments** with secret management integration.
+
+---
+
+## Lessons Learned & What We Didn't Consider Initially
+
+### 1. Version-Specific Container API Changes
+**Issue**: Assumed `DATA_SOURCE_NAME` env var would work across all `mysqld-exporter` versions.  
+**Reality**: v0.19.0 removed this feature entirely; each major version can have breaking changes.  
+**Lesson**: Always check release notes and documentation for the specific Docker image version. Consider pinning to specific version tags instead of `:latest`.
+
+### 2. Credential Injection Complexity
+**Issue**: Expected environment variables to interpolate into config files automatically.  
+**Reality**: Docker does not interpolate `${VAR}` in mounted `.cnf` files—only in docker-compose YAML.  
+**Lesson**: For secret credentials:
+- Option A: Interpolate on the host before mounting (use helper script like `.generate-exporters.sh`)
+- Option B: Use Docker Secrets or Kubernetes Secrets for production
+- Option C: Pass via environment variables only (not in files)
+
+### 3. Prometheus Metric Name Assumptions
+**Issue**: Assumed services would expose `weight_service_up`, `billing_service_up`, etc.  
+**Reality**: Prometheus auto-exposes generic `up` metric with `job` label. Alert rules used wrong metric names.  
+**Lesson**: Read Prometheus documentation on auto-generated metrics. Test PromQL queries before deploying alert rules.
+
+### 4. Container Startup State vs Runtime
+**Issue**: Exporters appeared "running" but were in crash-restart loop (invisible in logs unless checked).  
+**Reality**: Need to actively check `docker ps` to see `Restarting` status, not just assume "started" = "working".  
+**Lesson**: Always verify container health with `docker ps`, logs, and actual metrics exposed before assuming success.
+
+### 5. Webhook Body Payload
+**Issue**: Expected webhook to receive alert data automatically.  
+**Reality**: Initial webhook at webhook.site showed empty body—Alertmanager config needed to explicitly send alert JSON.  
+**Lesson**: Test third-party integrations with actual requests, not just config assumptions. webhook.site is excellent for this.
+
+### 6. Environment Variable Scope in Docker
+**Issue**: Set `MYSQLD_PASSWORD` in docker-compose env, expected it to be read by exporter.  
+**Reality**: v0.19.0 exporter doesn't read this env var at all—it only reads `.my.cnf` config file.  
+**Lesson**: Check both env var support AND config file support for tools. Don't assume one exists because the other does.
