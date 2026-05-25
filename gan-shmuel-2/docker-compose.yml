@@ -148,8 +148,10 @@ services:
   weight-db-exporter:
     image: prom/mysqld-exporter:latest
     container_name: gan-shmuel-weight-db-exporter
-    environment:
-      DATA_SOURCE_NAME: "root:${MYSQL_ROOT_PASSWORD}@(weight-db:3306)/"
+    command:
+      - "--config.my-cnf=/etc/mysqld_exporter/.my.cnf"
+    volumes:
+      - ./monitoring/exporters/weight.cnf:/etc/mysqld_exporter/.my.cnf:ro
     ports:
       - "9104:9104"
     depends_on:
@@ -163,8 +165,10 @@ services:
   billing-db-exporter:
     image: prom/mysqld-exporter:latest
     container_name: gan-shmuel-billing-db-exporter
-    environment:
-      DATA_SOURCE_NAME: "root:${MYSQL_ROOT_PASSWORD}@(billing-db:3306)/"
+    command:
+      - "--config.my-cnf=/etc/mysqld_exporter/.my.cnf"
+    volumes:
+      - ./monitoring/exporters/billing.cnf:/etc/mysqld_exporter/.my.cnf:ro
     ports:
       - "9105:9104"
     depends_on:
@@ -178,8 +182,10 @@ services:
   shift-db-exporter:
     image: prom/mysqld-exporter:latest
     container_name: gan-shmuel-shift-db-exporter
-    environment:
-      DATA_SOURCE_NAME: "root:${MYSQL_ROOT_PASSWORD}@(shift-db:3306)/"
+    command:
+      - "--config.my-cnf=/etc/mysqld_exporter/.my.cnf"
+    volumes:
+      - ./monitoring/exporters/shift.cnf:/etc/mysqld_exporter/.my.cnf:ro
     ports:
       - "9106:9104"
     depends_on:
