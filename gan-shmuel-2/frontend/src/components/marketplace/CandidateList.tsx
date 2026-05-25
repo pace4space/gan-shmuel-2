@@ -80,8 +80,10 @@ const CandidateList: React.FC = () => {
       {/* Filters */}
       <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <FormControl size="small" sx={{ minWidth: 160 }}>
-          <InputLabel>Status</InputLabel>
+          <InputLabel id="status-filter-label">Status</InputLabel>
           <Select
+            labelId="status-filter-label"
+            id="status-filter-select"
             value={filters.status ?? 'all'}
             label="Status"
             onChange={e => handleStatusChange(e.target.value)}
