@@ -20,12 +20,12 @@ import {
   Warning,
   Info,
 } from '@mui/icons-material';
-import { useWeightServiceHealth, useBillingServiceHealth, useShiftServiceHealth } from '@/hooks';
-import type { WeightHealthResponse, BillingHealthResponse, ShiftHealthResponse } from '@/types';
+import { useWeightServiceHealth, useBillingServiceHealth, useShiftServiceHealth, useRegistrationServiceHealth } from '@/hooks';
+import type { WeightHealthResponse, BillingHealthResponse, ShiftHealthResponse, RegistrationHealthResponse } from '@/types';
 
 interface ServiceStatus {
   name: string;
-  data?: WeightHealthResponse | BillingHealthResponse | ShiftHealthResponse;
+  data?: WeightHealthResponse | BillingHealthResponse | ShiftHealthResponse | RegistrationHealthResponse;
   isLoading: boolean;
   isError: boolean;
   error?: Error;
@@ -158,6 +158,7 @@ const ServiceHealthIndicator: React.FC = () => {
   const { data: weightHealth, isLoading: weightLoading, isError: weightError, error: weightErrorObj } = useWeightServiceHealth();
   const { data: billingHealth, isLoading: billingLoading, isError: billingError, error: billingErrorObj } = useBillingServiceHealth();
   const { data: shiftHealth, isLoading: shiftLoading, isError: shiftError, error: shiftErrorObj } = useShiftServiceHealth();
+  const { data: registrationHealth, isLoading: registrationLoading, isError: registrationError, error: registrationErrorObj } = useRegistrationServiceHealth();
 
   const services: ServiceStatus[] = [
     {
@@ -181,6 +182,13 @@ const ServiceHealthIndicator: React.FC = () => {
       isError: shiftError,
       error: shiftErrorObj as Error,
     },
+    {
+      name: 'Provider Registration',
+      data: registrationHealth,
+      isLoading: registrationLoading,
+      isError: registrationError,
+      error: registrationErrorObj as Error,
+    },
   ];
 
   const allLoading = services.every(service => service.isLoading);
@@ -192,7 +200,7 @@ const ServiceHealthIndicator: React.FC = () => {
   if (allLoading) {
     return (
       <Box sx={{ display: 'flex', gap: 2 }}>
-        {[1, 2, 3].map((i) => (
+        {[1, 2, 3, 4].map((i) => (
           <Skeleton key={i} variant="rounded" width={200} height={60} />
         ))}
       </Box>

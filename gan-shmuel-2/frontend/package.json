@@ -13,7 +13,8 @@
     "test": "vitest",
     "test:ui": "vitest --ui",
     "test:run": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "react": "^18.2.0",
@@ -46,6 +47,7 @@
     "@vitest/ui": "^1.0.4",
     "jsdom": "^23.0.1",
     "msw": "^2.0.8",
-    "vitest": "^1.0.4"
+    "vitest": "^1.0.4",
+    "@playwright/test": "^1.45.0"
   }
 }
