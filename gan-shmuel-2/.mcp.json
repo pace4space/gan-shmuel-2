@@ -7,7 +7,7 @@
         "--rm",
         "-i",
         "--network",
-        "gan-shmuel-network",
+        "gan-shmuel-2_gan-shmuel-network",
         "-e",
         "GRAFANA_URL=http://grafana:3001",
         "-e",
