@@ -13,6 +13,6 @@ async def health_endpoint() -> HealthResponse:
         svc_version = "dev"
     return HealthResponse(
         status="healthy",
-        service="provider-registration",
+        service="provider-registration-service",
         version=svc_version,
     )

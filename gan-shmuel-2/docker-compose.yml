@@ -261,6 +261,7 @@ services:
       - WEIGHT_SERVICE_URL=${WEIGHT_SERVICE_URL}
       - BILLING_SERVICE_URL=${BILLING_SERVICE_URL}
       - SHIFT_SERVICE_URL=${SHIFT_SERVICE_URL}
+      - REGISTRATION_SERVICE_URL=http://provider-registration:5004
     ports:
       - "3000:3000"
     depends_on:
