@@ -1,0 +1,51 @@
+services:
+  weight-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gan-shmuel-weight-api
+    image: gan-shmuel/weight-service:latest
+    ports:
+      - "5001:5001"
+    environment:
+      - DATABASE_URL=mysql+aiomysql://weight_user:weight_password@weight-db:3306/weight
+      - DEBUG=true
+    depends_on:
+      weight-db:
+        condition: service_healthy
+    volumes:
+      - ./in:/in  # Mount local /in directory for file uploads
+    restart: unless-stopped
+    networks:
+      - weight-network
+
+  weight-db:
+    image: mysql:8.0
+    container_name: gan-shmuel-weight-db
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: weight
+      MYSQL_USER: weight_user
+      MYSQL_PASSWORD: weight_password
+    ports:
+      - "3308:3306"
+    volumes:
+      - weight_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 10s
+      retries: 5
+      interval: 30s
+      start_period: 30s
+    restart: unless-stopped
+    networks:
+      - weight-network
+
+volumes:
+  weight_data:
+    driver: local
+
+networks:
+  weight-network:
+    driver: bridge

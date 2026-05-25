@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  shift-db:
+    image: mysql:8.0
+    container_name: shift-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: shift_db
+      MYSQL_USER: shift_user
+      MYSQL_PASSWORD: shift_pass
+    ports:
+      - "3308:3306"
+    volumes:
+      - shift_mysql_data:/var/lib/mysql
+      - ./data/initial_operators.sql:/docker-entrypoint-initdb.d/01-initial-operators.sql
+    networks:
+      - shift-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  shift-redis:
+    image: redis:7-alpine
+    container_name: shift-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - shift_redis_data:/data
+    networks:
+      - shift-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      timeout: 5s
+      retries: 5
+
+  shift-service:
+    build: .
+    container_name: shift-service
+    ports:
+      - "5003:5003"
+    environment:
+      DATABASE_URL: mysql+pymysql://shift_user:shift_pass@shift-db:3306/shift_db
+      REDIS_URL: redis://shift-redis:6379/0
+      WEIGHT_SERVICE_URL: http://host.docker.internal:5001
+      BILLING_SERVICE_URL: http://host.docker.internal:5002
+    depends_on:
+      shift-db:
+        condition: service_healthy
+      shift-redis:
+        condition: service_healthy
+    networks:
+      - shift-network
+    volumes:
+      - ./src:/app/src
+    restart: unless-stopped
+
+volumes:
+  shift_mysql_data:
+  shift_redis_data:
+
+networks:
+  shift-network:
+    driver: bridge
