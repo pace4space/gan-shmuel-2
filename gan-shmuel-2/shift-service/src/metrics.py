@@ -1,6 +1,6 @@
 """Basic Prometheus metrics for shift service."""
 
-from prometheus_client import Counter, Gauge, generate_latest
+from prometheus_client import Counter, Gauge, Histogram, generate_latest
 from fastapi.responses import PlainTextResponse
 
 
@@ -14,6 +14,46 @@ REQUEST_COUNT = Counter(
 SERVICE_UP = Gauge(
     'shift_service_up',
     'Service is up and running (1 = up, 0 = down)'
+)
+
+# Performance metrics
+REQUEST_DURATION = Histogram(
+    'shift_service_request_duration_seconds',
+    'HTTP request latency in seconds',
+    ['method', 'endpoint', 'status_code']
+)
+
+# Business metrics
+SHIFTS_STARTED = Counter(
+    'shift_service_shifts_started_total',
+    'Shifts started',
+    ['shift_type']
+)
+
+SHIFTS_ENDED = Counter(
+    'shift_service_shifts_ended_total',
+    'Shifts ended',
+    ['shift_type']
+)
+
+ACTIVE_SHIFT = Gauge(
+    'shift_service_active_shift',
+    '1 if a shift is currently active, 0 otherwise'
+)
+
+CURRENT_TRANSACTIONS = Gauge(
+    'shift_service_current_transactions',
+    'Transactions in current shift'
+)
+
+CURRENT_WEIGHT_KG = Gauge(
+    'shift_service_current_weight_kg',
+    'Total weight processed in current shift (kg)'
+)
+
+CURRENT_TRUCKS = Gauge(
+    'shift_service_current_trucks_processed',
+    'Trucks processed in current shift'
 )
 
 # Set service as up when module is loaded

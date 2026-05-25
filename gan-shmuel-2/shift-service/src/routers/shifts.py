@@ -6,14 +6,15 @@ from datetime import datetime, timedelta
 from ..database import get_db, get_redis
 from ..models import Shift, ShiftMetrics, Operator, ShiftStatus
 from ..schemas import (
-    ShiftRequest, 
-    ShiftResponse, 
+    ShiftRequest,
+    ShiftResponse,
     CurrentShiftResponse,
     HandoffResponse,
     ActiveSession,
     ShiftMetricsResponse
 )
 from ..services.metrics import MetricsService
+from ..metrics import SHIFTS_STARTED, SHIFTS_ENDED, ACTIVE_SHIFT, CURRENT_TRANSACTIONS, CURRENT_WEIGHT_KG, CURRENT_TRUCKS
 
 router = APIRouter()
 metrics_service = MetricsService()
@@ -99,7 +100,11 @@ async def _start_shift(
     # Cache current shift in Redis
     redis.set(f"current_shift:{request.operator_id}", shift.id, ex=86400)  # 24 hours
     redis.set("active_shift", shift.id, ex=86400)
-    
+
+    # Record metrics
+    SHIFTS_STARTED.labels(shift_type=request.shift_type).inc()
+    ACTIVE_SHIFT.set(1)
+
     return ShiftResponse(
         shift_id=shift.id,
         operator_id=shift.operator_id,
@@ -161,7 +166,11 @@ async def _end_shift(
     # Remove from Redis cache
     redis.delete(f"current_shift:{request.operator_id}")
     redis.delete("active_shift")
-    
+
+    # Record metrics
+    SHIFTS_ENDED.labels(shift_type=active_shift.shift_type).inc()
+    ACTIVE_SHIFT.set(0)
+
     duration = (end_time - active_shift.start_time).total_seconds() / 3600
     
     return ShiftResponse(
@@ -242,7 +251,12 @@ async def get_current_shift(
         end_time=active_shift.end_time,
         duration_hours=round(duration, 2)
     )
-    
+
+    # Record current shift metrics
+    CURRENT_TRANSACTIONS.set(shift_metrics.transactions_count)
+    CURRENT_WEIGHT_KG.set(shift_metrics.total_weight_kg)
+    CURRENT_TRUCKS.set(shift_metrics.trucks_processed)
+
     return CurrentShiftResponse(
         current_shift=shift_response,
         shift_metrics=shift_metrics,
