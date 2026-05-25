@@ -4,6 +4,7 @@ from typing import Optional, List, Dict, Any
 from ..config import settings
 from ..utils.exceptions import WeightServiceError
 from ..models.database import WeightItem
+from ..metrics import WEIGHT_CLIENT_ERRORS
 import logging
 
 logger = logging.getLogger(__name__)
@@ -35,15 +36,19 @@ class WeightServiceClient:
                         
             except httpx.TimeoutException:
                 logger.warning(f"Timeout on attempt {attempt + 1} for {endpoint}")
+                if attempt == self.max_retries - 1:
+                    WEIGHT_CLIENT_ERRORS.inc()
                 if attempt < self.max_retries - 1:
                     await asyncio.sleep(2 ** attempt)  # Exponential backoff
                 continue
             except Exception as e:
                 logger.error(f"Error on attempt {attempt + 1} for {endpoint}: {e}")
+                if attempt == self.max_retries - 1:
+                    WEIGHT_CLIENT_ERRORS.inc()
                 if attempt < self.max_retries - 1:
                     await asyncio.sleep(2 ** attempt)
                 continue
-        
+
         # All retries failed
         raise WeightServiceError(f"Weight service unavailable after {self.max_retries} attempts")
     

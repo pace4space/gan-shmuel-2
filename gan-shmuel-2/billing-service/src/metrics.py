@@ -1,6 +1,6 @@
 """Basic Prometheus metrics for billing service."""
 
-from prometheus_client import Counter, Gauge, generate_latest
+from prometheus_client import Counter, Gauge, Histogram, generate_latest
 from fastapi.responses import PlainTextResponse
 
 
@@ -14,6 +14,31 @@ REQUEST_COUNT = Counter(
 SERVICE_UP = Gauge(
     'billing_service_up',
     'Service is up and running (1 = up, 0 = down)'
+)
+
+# Performance metrics
+REQUEST_DURATION = Histogram(
+    'billing_service_request_duration_seconds',
+    'HTTP request latency in seconds',
+    ['method', 'endpoint', 'status_code']
+)
+
+# Business metrics
+BILLS_GENERATED = Counter(
+    'billing_service_bills_generated_total',
+    'Bills generated',
+    ['provider_id']
+)
+
+BILL_AMOUNT_AGOROT = Histogram(
+    'billing_service_bill_amount_agorot',
+    'Bill total amounts in agorot',
+    buckets=[0, 1000, 5000, 10000, 50000, 100000, 500000, 1000000]
+)
+
+WEIGHT_CLIENT_ERRORS = Counter(
+    'billing_service_weight_client_errors_total',
+    'Failures calling the weight service'
 )
 
 # Set service as up when module is loaded

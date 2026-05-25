@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from ..dependencies import DatabaseSession, get_weight_service
 from ..models.schemas import WeightRequest, WeightResponse
 from ..services.weight_service import WeightService
+from ..metrics import WEIGHINGS_TOTAL, OPEN_SESSIONS
 from ..utils.exceptions import (
     ContainerNotFoundError,
     InvalidWeightError,
@@ -39,7 +40,14 @@ async def record_weight(
     try:
         # Record the weight operation
         result, error = await weight_service.record_weight(request)
-        
+
+        # Record metrics
+        WEIGHINGS_TOTAL.labels(direction=request.direction).inc()
+        if request.direction == "in":
+            OPEN_SESSIONS.inc()
+        elif request.direction == "out":
+            OPEN_SESSIONS.dec()
+
         return result
         
     except WeighingSequenceError as e:

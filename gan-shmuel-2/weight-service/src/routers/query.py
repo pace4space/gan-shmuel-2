@@ -15,6 +15,7 @@ from ..models.schemas import (
 from ..services.query_service import QueryService
 from ..services.session_service import SessionService
 from ..services.container_service import ContainerService
+from ..metrics import UNKNOWN_CONTAINERS
 from ..utils.exceptions import InvalidDateRangeError
 
 router = APIRouter(tags=["Query Operations"])
@@ -180,7 +181,10 @@ async def list_unknown_containers(
     try:
         # Find unknown containers
         unknown_containers = await container_service.find_unknown_containers()
-        
+
+        # Record metric
+        UNKNOWN_CONTAINERS.set(len(unknown_containers))
+
         return unknown_containers
         
     except Exception as e:

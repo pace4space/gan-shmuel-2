@@ -1,6 +1,7 @@
 from fastapi import APIRouter, HTTPException
 from ..models.schemas import BillResponse
 from ..services.bill_service import bill_service
+from ..metrics import BILLS_GENERATED, BILL_AMOUNT_AGOROT
 from ..utils.exceptions import NotFoundError, WeightServiceError
 from ..utils.datetime_utils import get_default_date_range
 from typing import Optional
@@ -37,7 +38,11 @@ async def generate_bill(
         
         # Generate bill using the bill service
         bill = await bill_service.generate_bill(provider_id, from_date, to_date)
-        
+
+        # Record metrics
+        BILLS_GENERATED.labels(provider_id=str(provider_id)).inc()
+        BILL_AMOUNT_AGOROT.observe(bill.total)
+
         logger.info(f"Generated bill for provider {provider_id}: {bill.total} agorot total")
         return bill
         
