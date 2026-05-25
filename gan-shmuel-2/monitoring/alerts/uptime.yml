@@ -3,7 +3,7 @@ groups:
     interval: 15s
     rules:
       - alert: WeightServiceDown
-        expr: weight_service_up == 0
+        expr: up{job="weight-service"} == 0
         for: 0m
         labels:
           severity: critical
@@ -13,7 +13,7 @@ groups:
           description: "Weight service (weight-service:5001) is currently unreachable or unhealthy."
 
       - alert: BillingServiceDown
-        expr: billing_service_up == 0
+        expr: up{job="billing-service"} == 0
         for: 0m
         labels:
           severity: critical
@@ -23,7 +23,7 @@ groups:
           description: "Billing service (billing-service:5002) is currently unreachable or unhealthy."
 
       - alert: ShiftServiceDown
-        expr: shift_service_up == 0
+        expr: up{job="shift-service"} == 0
         for: 0m
         labels:
           severity: critical
