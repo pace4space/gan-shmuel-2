@@ -30,3 +30,6 @@ scrape_configs:
   - job_name: shift-db
     static_configs:
       - targets: ['shift-db-exporter:9104']
+  - job_name: provider-registration
+    static_configs:
+      - targets: ['provider-registration:5004']

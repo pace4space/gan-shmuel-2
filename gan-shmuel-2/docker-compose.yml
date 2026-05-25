@@ -288,6 +288,51 @@ services:
     profiles:
       - populate
 
+  # Provider Registration Database (PostgreSQL)
+  registration-db:
+    image: postgres:15
+    container_name: gan-shmuel-registration-db
+    environment:
+      POSTGRES_DB: registrationdb
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rootpassword}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./provider-registration/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+      - registration_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root -d registrationdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - gan-shmuel-network
+
+  # Provider Registration Service
+  provider-registration:
+    build:
+      context: ./provider-registration
+      dockerfile: Dockerfile
+    container_name: gan-shmuel-provider-registration
+    environment:
+      - DB_HOST=registration-db
+      - DB_PORT=5432
+      - DB_USER=root
+      - DB_PASSWORD=${POSTGRES_PASSWORD:-rootpassword}
+      - DB_NAME=registrationdb
+      - BILLING_SERVICE_URL=http://billing-service:5002
+    ports:
+      - "5004:5004"
+    depends_on:
+      registration-db:
+        condition: service_healthy
+      billing-service:
+        condition: service_started
+    networks:
+      - gan-shmuel-network
+    restart: unless-stopped
+
 volumes:
   weight_db_data:
   billing_db_data:
@@ -296,6 +341,7 @@ volumes:
   prometheus_data:
   grafana_data:
   alertmanager_data:
+  registration_data:
 
 networks:
   gan-shmuel-network:
