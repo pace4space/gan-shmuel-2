@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "grafana": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "--network",
+        "gan-shmuel-network",
+        "-e",
+        "GRAFANA_URL=http://grafana:3001",
+        "-e",
+        "GRAFANA_API_KEY=${GRAFANA_MCP_API_KEY}",
+        "mcp/grafana"
+      ]
+    }
+  }
+}
