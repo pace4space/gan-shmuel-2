@@ -22,12 +22,12 @@ route:
 receivers:
   - name: 'default'
     webhook_configs:
-      - url: 'http://localhost:5000/alerts'
+      - url: 'WEBHOOK_URL_HERE'
         send_resolved: true
 
   - name: 'critical'
     webhook_configs:
-      - url: 'http://localhost:5000/alerts'
+      - url: 'WEBHOOK_URL_HERE'
         send_resolved: true
     # For production, add email/Slack/PagerDuty here
     # email_configs:

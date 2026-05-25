@@ -271,11 +271,16 @@ MySQL exporters are configured but require credential injection for full operati
 - Use HashiCorp Vault for dynamic credentials
 
 ### 2. Alert Notifications
-Alertmanager is running but has no active notification channels configured. To enable:
-- Add email SMTP configuration
-- Add Slack/Discord/Teams webhook
-- Add PagerDuty integration
-- Configure webhook endpoint for custom handling
+Alertmanager is running and configured with webhook support. To enable notifications:
+
+**Quick Setup (Testing)**: Use webhook.site
+1. Go to https://webhook.site
+2. Copy your unique webhook URL
+3. Run: `WEBHOOK_URL='https://webhook.site/YOUR_ID' bash webhook-update.sh`
+4. Restart alertmanager: `docker compose restart alertmanager`
+5. Test by stopping a service: `docker stop weight-service`
+
+See `ALERTS-SETUP.md` for full instructions and production channels (email, Slack, PagerDuty, Teams).
 
 ### 3. Database Dashboard
 Dashboard JSON is ready but requires working MySQL exporters to display data.
