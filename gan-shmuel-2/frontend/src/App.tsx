@@ -6,6 +6,7 @@ import { MainLayout } from '@/components/layout/MainLayout';
 import { WeightDashboard } from '@/pages/WeightDashboard';
 import { BillingDashboard } from '@/pages/BillingDashboard';
 import { ShiftDashboard } from '@/pages/ShiftDashboard';
+import { MarketplaceDashboard } from '@/pages/MarketplaceDashboard';
 
 const theme = createTheme({
   palette: {
@@ -149,6 +150,7 @@ function App() {
               <Route path="/weight" element={<WeightDashboard />} />
               <Route path="/billing" element={<BillingDashboard />} />
               <Route path="/shifts" element={<ShiftDashboard />} />
+              <Route path="/marketplace" element={<MarketplaceDashboard />} />
               <Route path="/" element={<Navigate to="/weight" replace />} />
             </Routes>
           </MainLayout>
