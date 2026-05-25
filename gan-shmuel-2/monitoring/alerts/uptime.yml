@@ -31,3 +31,76 @@ groups:
         annotations:
           summary: "Shift service is down"
           description: "Shift service (shift-service:5003) is currently unreachable or unhealthy."
+
+  - name: service_performance
+    interval: 30s
+    rules:
+      - alert: WeightServiceHighErrorRate
+        expr: rate(weight_service_requests_total{status_code=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: weight-service
+        annotations:
+          summary: "High 5xx error rate on weight service"
+          description: "Weight service is experiencing > 0.1 errors/sec (5xx status codes)"
+
+      - alert: BillingServiceHighErrorRate
+        expr: rate(billing_service_requests_total{status_code=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: billing-service
+        annotations:
+          summary: "High 5xx error rate on billing service"
+          description: "Billing service is experiencing > 0.1 errors/sec (5xx status codes)"
+
+      - alert: ShiftServiceHighErrorRate
+        expr: rate(shift_service_requests_total{status_code=~"5.."}[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+          service: shift-service
+        annotations:
+          summary: "High 5xx error rate on shift service"
+          description: "Shift service is experiencing > 0.1 errors/sec (5xx status codes)"
+
+      - alert: WeightServiceHighLatency
+        expr: histogram_quantile(0.95, rate(weight_service_request_duration_seconds_bucket[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: weight-service
+        annotations:
+          summary: "High P95 latency on weight service"
+          description: "Weight service P95 latency is > 500ms (current: {{ $value | humanizeDuration }})"
+
+      - alert: BillingServiceHighLatency
+        expr: histogram_quantile(0.95, rate(billing_service_request_duration_seconds_bucket[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: billing-service
+        annotations:
+          summary: "High P95 latency on billing service"
+          description: "Billing service P95 latency is > 500ms (current: {{ $value | humanizeDuration }})"
+
+      - alert: ShiftServiceHighLatency
+        expr: histogram_quantile(0.95, rate(shift_service_request_duration_seconds_bucket[5m])) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+          service: shift-service
+        annotations:
+          summary: "High P95 latency on shift service"
+          description: "Shift service P95 latency is > 500ms (current: {{ $value | humanizeDuration }})"
+
+      - alert: NoWeighingsFor30Min
+        expr: increase(weight_service_weighings_total[30m]) == 0
+        for: 0m
+        labels:
+          severity: warning
+          service: weight-service
+        annotations:
+          summary: "No weighing activity in 30 minutes"
+          description: "No weighings have been recorded in the past 30 minutes. Check if system is operational."

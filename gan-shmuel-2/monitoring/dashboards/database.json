@@ -1,0 +1,232 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 80}, {"color": "red", "value": 95}]},
+          "unit": "percent"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto"},
+      "targets": [
+        {"expr": "mysql_global_status_threads_connected{job=\"weight-db\"} / mysql_global_variables_max_connections{job=\"weight-db\"} * 100", "legendFormat": "Weight DB", "refId": "A"},
+        {"expr": "mysql_global_status_threads_connected{job=\"billing-db\"} / mysql_global_variables_max_connections{job=\"billing-db\"} * 100", "legendFormat": "Billing DB", "refId": "B"},
+        {"expr": "mysql_global_status_threads_connected{job=\"shift-db\"} / mysql_global_variables_max_connections{job=\"shift-db\"} * 100", "legendFormat": "Shift DB", "refId": "C"}
+      ],
+      "title": "Connection Pool Usage %",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "ops"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+      "id": 2,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "rate(mysql_global_status_queries{job=\"weight-db\"}[5m])", "legendFormat": "Weight QPS", "refId": "A"},
+        {"expr": "rate(mysql_global_status_queries{job=\"billing-db\"}[5m])", "legendFormat": "Billing QPS", "refId": "B"},
+        {"expr": "rate(mysql_global_status_queries{job=\"shift-db\"}[5m])", "legendFormat": "Shift QPS", "refId": "C"}
+      ],
+      "title": "Queries Per Second",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+      "id": 3,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "rate(mysql_global_status_slow_queries{job=\"weight-db\"}[5m])", "legendFormat": "Weight Slow Queries", "refId": "A"},
+        {"expr": "rate(mysql_global_status_slow_queries{job=\"billing-db\"}[5m])", "legendFormat": "Billing Slow Queries", "refId": "B"},
+        {"expr": "rate(mysql_global_status_slow_queries{job=\"shift-db\"}[5m])", "legendFormat": "Shift Slow Queries", "refId": "C"}
+      ],
+      "title": "Slow Queries (per min)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "ops"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "id": 4,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "rate(mysql_global_status_commands_total{command=\"select\",job=\"weight-db\"}[5m])", "legendFormat": "Weight SELECT", "refId": "A"},
+        {"expr": "rate(mysql_global_status_commands_total{command=\"insert\",job=\"weight-db\"}[5m])", "legendFormat": "Weight INSERT", "refId": "B"},
+        {"expr": "rate(mysql_global_status_commands_total{command=\"update\",job=\"weight-db\"}[5m])", "legendFormat": "Weight UPDATE", "refId": "C"},
+        {"expr": "rate(mysql_global_status_commands_total{command=\"delete\",job=\"weight-db\"}[5m])", "legendFormat": "Weight DELETE", "refId": "D"}
+      ],
+      "title": "Weight Service - Query Operations (ops/sec)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "ops"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "id": 5,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "rate(mysql_global_status_commands_total{command=\"select\",job=\"billing-db\"}[5m])", "legendFormat": "Billing SELECT", "refId": "A"},
+        {"expr": "rate(mysql_global_status_commands_total{command=\"insert\",job=\"billing-db\"}[5m])", "legendFormat": "Billing INSERT", "refId": "B"},
+        {"expr": "rate(mysql_global_status_commands_total{command=\"update\",job=\"billing-db\"}[5m])", "legendFormat": "Billing UPDATE", "refId": "C"},
+        {"expr": "rate(mysql_global_status_commands_total{command=\"delete\",job=\"billing-db\"}[5m])", "legendFormat": "Billing DELETE", "refId": "D"}
+      ],
+      "title": "Billing Service - Query Operations (ops/sec)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "bytes"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "id": 6,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "mysql_global_variables_innodb_buffer_pool_size{job=\"weight-db\"}", "legendFormat": "Weight Pool Size", "refId": "A"},
+        {"expr": "mysql_global_status_innodb_buffer_pool_pages_data{job=\"weight-db\"} * 16384", "legendFormat": "Weight Data Used", "refId": "B"}
+      ],
+      "title": "Weight DB - InnoDB Buffer Pool",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "bytes"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "id": 7,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "mysql_global_status_innodb_data_read{job=~\"billing-db|shift-db\"} + mysql_global_status_innodb_data_written{job=~\"billing-db|shift-db\"}", "legendFormat": "{{job}} I/O", "refId": "A"}
+      ],
+      "title": "Billing & Shift DB - InnoDB I/O Throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 1}, {"color": "red", "value": 5}]},
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 24},
+      "id": 8,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto"},
+      "targets": [{"expr": "mysql_global_status_threads_running{job=\"weight-db\"}", "legendFormat": "Active Threads", "refId": "A"}],
+      "title": "Weight DB - Active Threads",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 1}, {"color": "red", "value": 5}]},
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 24},
+      "id": 9,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto"},
+      "targets": [{"expr": "mysql_global_status_threads_running{job=\"billing-db\"}", "legendFormat": "Active Threads", "refId": "A"}],
+      "title": "Billing DB - Active Threads",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 1}, {"color": "red", "value": 5}]},
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 24},
+      "id": 10,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto"},
+      "targets": [{"expr": "mysql_global_status_threads_running{job=\"shift-db\"}", "legendFormat": "Active Threads", "refId": "A"}],
+      "title": "Shift DB - Active Threads",
+      "type": "stat"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["gan-shmuel", "database"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "Gan Shmuel - Database Performance",
+  "uid": "gan-shmuel-database",
+  "version": 1,
+  "weekStart": ""
+}

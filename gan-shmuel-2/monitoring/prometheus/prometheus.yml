@@ -5,6 +5,12 @@ global:
 rule_files:
   - /etc/prometheus/alerts/*.yml
 
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - 'alertmanager:9093'
+
 scrape_configs:
   - job_name: weight-service
     static_configs:
@@ -15,3 +21,12 @@ scrape_configs:
   - job_name: shift-service
     static_configs:
       - targets: ['shift-service:5003']
+  - job_name: weight-db
+    static_configs:
+      - targets: ['weight-db-exporter:9104']
+  - job_name: billing-db
+    static_configs:
+      - targets: ['billing-db-exporter:9104']
+  - job_name: shift-db
+    static_configs:
+      - targets: ['shift-db-exporter:9104']

@@ -1,0 +1,114 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "mappings": [],
+          "unit": "reqps"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "id": 1,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "rate(weight_service_requests_total[1m])", "legendFormat": "Weight Service", "refId": "A"},
+        {"expr": "rate(billing_service_requests_total[1m])", "legendFormat": "Billing Service", "refId": "B"},
+        {"expr": "rate(shift_service_requests_total[1m])", "legendFormat": "Shift Service", "refId": "C"}
+      ],
+      "title": "Request Rate (req/sec)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "s"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "id": 2,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "histogram_quantile(0.95, rate(weight_service_request_duration_seconds_bucket[5m]))", "legendFormat": "Weight P95", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, rate(billing_service_request_duration_seconds_bucket[5m]))", "legendFormat": "Billing P95", "refId": "B"},
+        {"expr": "histogram_quantile(0.95, rate(shift_service_request_duration_seconds_bucket[5m]))", "legendFormat": "Shift P95", "refId": "C"}
+      ],
+      "title": "P95 Latency (seconds)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "short"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "id": 3,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "rate(weight_service_requests_total{status_code=~\"5..\"}[5m])", "legendFormat": "Weight 5xx", "refId": "A"},
+        {"expr": "rate(billing_service_requests_total{status_code=~\"5..\"}[5m])", "legendFormat": "Billing 5xx", "refId": "B"},
+        {"expr": "rate(shift_service_requests_total{status_code=~\"5..\"}[5m])", "legendFormat": "Shift 5xx", "refId": "C"}
+      ],
+      "title": "Error Rate (5xx errors/sec)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 0.05}, {"color": "red", "value": 0.1}]},
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "id": 4,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "textMode": "auto"},
+      "targets": [
+        {"expr": "rate(weight_service_requests_total{status_code=~\"5..\"}[5m]) / rate(weight_service_requests_total[5m])", "legendFormat": "Weight Error %", "refId": "A"},
+        {"expr": "rate(billing_service_requests_total{status_code=~\"5..\"}[5m]) / rate(billing_service_requests_total[5m])", "legendFormat": "Billing Error %", "refId": "B"},
+        {"expr": "rate(shift_service_requests_total{status_code=~\"5..\"}[5m]) / rate(shift_service_requests_total[5m])", "legendFormat": "Shift Error %", "refId": "C"}
+      ],
+      "title": "Error Rate %",
+      "type": "stat"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["gan-shmuel", "performance"],
+  "templating": {"list": []},
+  "time": {"from": "now-1h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "Gan Shmuel - Service Performance",
+  "uid": "gan-shmuel-performance",
+  "version": 1,
+  "weekStart": ""
+}

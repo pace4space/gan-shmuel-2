@@ -1,0 +1,118 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "orange", "value": 95}, {"color": "green", "value": 99}]},
+          "unit": "percent"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "textMode": "auto"},
+      "targets": [{"expr": "avg_over_time(weight_service_up[24h]) * 100", "legendFormat": "Uptime %", "refId": "A"}],
+      "title": "Weight Service Uptime (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "orange", "value": 95}, {"color": "green", "value": 99}]},
+          "unit": "percent"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 0},
+      "id": 2,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto"},
+      "targets": [{"expr": "avg_over_time(billing_service_up[24h]) * 100", "legendFormat": "Uptime %", "refId": "A"}],
+      "title": "Billing Service Uptime (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "orange", "value": 95}, {"color": "green", "value": 99}]},
+          "unit": "percent"
+        }
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 0},
+      "id": 3,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto"},
+      "targets": [{"expr": "avg_over_time(shift_service_up[24h]) * 100", "legendFormat": "Uptime %", "refId": "A"}],
+      "title": "Shift Service Uptime (24h)",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"hideFrom": {"tooltip": false, "viz": false, "legend": false}},
+          "unit": "s"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+      "id": 4,
+      "options": {
+        "legend": {"calcs": ["lastNotNull"], "displayMode": "list", "placement": "right"},
+        "tooltip": {"mode": "single"}
+      },
+      "targets": [
+        {"expr": "histogram_quantile(0.95, rate(weight_service_request_duration_seconds_bucket[5m]))", "legendFormat": "Weight P95", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, rate(billing_service_request_duration_seconds_bucket[5m]))", "legendFormat": "Billing P95", "refId": "B"},
+        {"expr": "histogram_quantile(0.95, rate(shift_service_request_duration_seconds_bucket[5m]))", "legendFormat": "Shift P95", "refId": "C"}
+      ],
+      "title": "P95 Latency vs SLA (500ms threshold)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "prometheus", "uid": "Prometheus"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "orange", "value": 0.001}, {"color": "red", "value": 0.01}]},
+          "unit": "percentunit"
+        }
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+      "id": 5,
+      "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "auto"},
+      "targets": [
+        {"expr": "rate(weight_service_requests_total{status_code=~\"5..\"}[5m]) / rate(weight_service_requests_total[5m])", "legendFormat": "Weight Error Budget %", "refId": "A"},
+        {"expr": "rate(billing_service_requests_total{status_code=~\"5..\"}[5m]) / rate(billing_service_requests_total[5m])", "legendFormat": "Billing Error Budget %", "refId": "B"},
+        {"expr": "rate(shift_service_requests_total{status_code=~\"5..\"}[5m]) / rate(shift_service_requests_total[5m])", "legendFormat": "Shift Error Budget %", "refId": "C"}
+      ],
+      "title": "Error Budget (SLA: 0.1%)",
+      "type": "stat"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 38,
+  "style": "dark",
+  "tags": ["gan-shmuel", "sla"],
+  "templating": {"list": []},
+  "time": {"from": "now-24h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "Gan Shmuel - SLA & Reliability",
+  "uid": "gan-shmuel-sla",
+  "version": 1,
+  "weekStart": ""
+}

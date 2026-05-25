@@ -144,6 +144,73 @@ services:
       - gan-shmuel-network
     restart: unless-stopped
 
+  # MySQL Exporter for Weight DB
+  weight-db-exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: gan-shmuel-weight-db-exporter
+    command:
+      - "--mysqld.address=weight-db:3306"
+      - "--mysqld.username=root"
+      - "--mysqld.password=${MYSQL_ROOT_PASSWORD}"
+    ports:
+      - "9104:9104"
+    depends_on:
+      weight-db:
+        condition: service_healthy
+    networks:
+      - gan-shmuel-network
+    restart: unless-stopped
+
+  # MySQL Exporter for Billing DB
+  billing-db-exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: gan-shmuel-billing-db-exporter
+    command:
+      - "--mysqld.address=billing-db:3306"
+      - "--mysqld.username=root"
+      - "--mysqld.password=${MYSQL_ROOT_PASSWORD}"
+    ports:
+      - "9105:9104"
+    depends_on:
+      billing-db:
+        condition: service_healthy
+    networks:
+      - gan-shmuel-network
+    restart: unless-stopped
+
+  # MySQL Exporter for Shift DB
+  shift-db-exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: gan-shmuel-shift-db-exporter
+    command:
+      - "--mysqld.address=shift-db:3306"
+      - "--mysqld.username=root"
+      - "--mysqld.password=${MYSQL_ROOT_PASSWORD}"
+    ports:
+      - "9106:9104"
+    depends_on:
+      shift-db:
+        condition: service_healthy
+    networks:
+      - gan-shmuel-network
+    restart: unless-stopped
+
+  # Alertmanager
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: gan-shmuel-alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./monitoring/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    command:
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+      - '--storage.path=/alertmanager'
+    networks:
+      - gan-shmuel-network
+    restart: unless-stopped
+
   # Prometheus
   prometheus:
     image: prom/prometheus:v3.5.0
@@ -228,6 +295,7 @@ volumes:
   shift_redis_data:
   prometheus_data:
   grafana_data:
+  alertmanager_data:
 
 networks:
   gan-shmuel-network:
